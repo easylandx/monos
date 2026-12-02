@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://easylandx.github.io/monos/sitemap.xml
