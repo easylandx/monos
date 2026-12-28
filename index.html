@@ -461,6 +461,7 @@ footer{background:#24170f;color:#e0cdbb}
   .test .err{color:#9a3b1f;font-size:14px;margin-bottom:10px}
   .duda{text-align:center;margin-top:-20px}
   @media (min-width:861px){.duda{grid-column:2}}
+  .dur.mod div{grid-template-columns:1fr 1fr}.mod span{height:100%;display:grid;place-items:center}
 </style>
 </head>
 <body>
@@ -695,6 +696,7 @@ footer{background:#24170f;color:#e0cdbb}
           <div class="rimg" id="rimg"></div>
           <div><small>Te recomendamos</small><h3 class="d" id="rname">Mono</h3><p id="rline"></p></div>
         </div>
+        <fieldset class="dur mod"><legend>¿Qué quieres incluir?</legend><div><label><input type="radio" name="mod" value="Solo nutrición" data-f="nutricion"><span>Solo nutrición</span></label><label><input type="radio" name="mod" value="Nutrición y entrenamiento" data-f="completo" checked><span>Nutrición y entrenamiento</span></label></div></fieldset>
         <a id="docView" class="btn btn-tinta pdfbtn" href="#" target="_blank" rel="noopener">Ver servicios y precios (PDF)</a>
         <fieldset class="dur"><legend>Elige la duración</legend><div><label><input type="radio" name="dur" value="1 mes"><span>1 mes</span></label><label><input type="radio" name="dur" value="3 meses"><span>3 meses</span></label><label><input type="radio" name="dur" value="6 meses"><span>6 meses</span></label></div></fieldset>
         <label for="nombre">¿Cómo te llamas?</label>
@@ -714,7 +716,7 @@ footer{background:#24170f;color:#e0cdbb}
   <div class="wrap">
     <h2 class="d">Preguntas</h2>
     <div>
-      <details><summary>¿Cómo funciona online? <i>+</i></summary><p>Recibes tu plan de entrenamiento y nutrición, y hablas con nosotros por WhatsApp para dudas y revisiones.</p></details>
+      <details><summary>¿Cómo funciona online? <i>+</i></summary><p>Recibes tu plan de nutrición (y de entrenamiento, si lo incluyes) y hablas con nosotros por WhatsApp para dudas y revisiones.</p></details>
       <details><summary>¿Cuánto cuesta? <i>+</i></summary><p>Depende del programa y de la duración. Haz el test y al terminar verás el PDF con los precios.</p></details>
       <details><summary>¿Necesito gimnasio? <i>+</i></summary><p>No. El plan se adapta a gimnasio, casa o una mezcla de los dos.</p></details>
       <details><summary>¿Cuándo me respondéis? <i>+</i></summary><p>De lunes a viernes, normalmente en menos de 4 horas y como mucho en 24.</p></details>
@@ -735,11 +737,6 @@ footer{background:#24170f;color:#e0cdbb}
       <a href="https://www.instagram.com/monostudio.i/" target="_blank" rel="noopener">@monostudio.i</a>
       <a href="#aviso-legal">Aviso legal y privacidad</a>
     </nav>
-    <p class="ios">En iPhone puedes guardarla como app: botón Compartir y «Añadir a pantalla de inicio».</p>
-    <div class="install" id="installBox">
-      <button type="button" class="btn btn-luz" id="installBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>Instalar app</button>
-      <small id="installHint" hidden></small>
-    </div>
   </div>
 </footer>
 
@@ -810,16 +807,15 @@ const LINE = {
   Gorila: "Premium, con seguimiento continuo. Cuerpo y mente, de forma integral."
 };
 const NAME = { Mono: "Mono", Mona: "Mona", Gorila: "Gorila" };
-const PDF_DATA = {
-  Mono: "pdf/mono.pdf",
-  Mona: "pdf/mona.pdf",
-  Gorila: "pdf/gorila.pdf"
-};
+/* Un PDF por programa y modalidad: pdf/mono-nutricion.pdf, pdf/mono-completo.pdf… */
+const mod = () => document.querySelector('input[name="mod"]:checked');
+const pdfUrl = () => `pdf/${program().toLowerCase()}-${mod().dataset.f}.pdf`;
 const steps = [...document.querySelectorAll("#quiz .qstep")];
 const ans = {}; let hist = [], cur = 0;
 const bar = document.getElementById("qbar"), cnt = document.getElementById("qcount"), back = document.getElementById("qback");
 const visible = () => steps.filter(s => !s.dataset.only || s.dataset.only === ans.sexo);
-const program = () => ans.objetivo === "Salud integral" ? "Gorila" : (ans.sexo === "Mujer" ? "Mona" : "Mono");
+let fijado = false; /* true si entra por «Empezar con Gorila» */
+const program = () => fijado || ans.objetivo === "Salud integral" ? "Gorila" : (ans.sexo === "Mujer" ? "Mona" : "Mono");
 function show(i){
   const vs = visible(), s = vs[i], total = vs.length - 1;
   steps.forEach(x => x.classList.remove("on")); s.classList.add("on");
@@ -832,8 +828,7 @@ function show(i){
     document.getElementById("rname").textContent = NAME[p];
     document.getElementById("rline").textContent = LINE[p];
     document.getElementById("rimg").style.backgroundImage = IMG[p];
-    const pdf = PDF_DATA[p];
-    document.getElementById("docView").href = pdf;
+    document.getElementById("docView").href = pdfUrl();
   }
 }
 document.querySelectorAll("#quiz .opts button").forEach(b => b.addEventListener("click", () => {
@@ -846,10 +841,16 @@ show(0);
 /* "Empezar con…" lleva al test con la primera respuesta ya marcada */
 document.querySelectorAll("[data-prog]").forEach(b => b.addEventListener("click", () => {
   const p = b.dataset.prog;
+  fijado = p === "Gorila";
   if (p === "Mono" || p === "Mona"){ ans.sexo = p === "Mono" ? "Hombre" : "Mujer"; hist = [0]; cur = 1; }
   else { ans.objetivo = "Salud integral"; hist = []; cur = 0; }
   show(cur);
 }));
+
+document.querySelectorAll('input[name="mod"]').forEach(r => r.addEventListener("change", () => { document.getElementById("docView").href = pdfUrl(); }));
+
+/* «Hacer el test» vuelve a la recomendación normal */
+document.querySelectorAll('a[href="#contacto"]:not([data-prog])').forEach(a => a.addEventListener("click", () => { if (fijado){ fijado = false; show(cur); } }));
 
 document.getElementById("qresult").addEventListener("submit", e => {
   e.preventDefault();
@@ -860,7 +861,7 @@ document.getElementById("qresult").addEventListener("submit", e => {
   if (!nombre) return falla("Escribe tu nombre.", n);
   if (!ok.checked) return falla("Marca la casilla de privacidad para continuar.", ok);
   err.hidden = true;
-  let msg = `Hola MONO.STUDIO 👋 Quiero empezar.\nNombre: ${nombre}\nPrograma: ${NAME[program()]}\nDuración: ${dur.value}\nPlan para: ${ans.sexo}\nObjetivo: ${ans.objetivo}`;
+  let msg = `Hola MONO.STUDIO 👋 Quiero empezar.\nNombre: ${nombre}\nPrograma: ${NAME[program()]}\nModalidad: ${mod().value}\nDuración: ${dur.value}\nPlan para: ${ans.sexo}\nObjetivo: ${ans.objetivo}`;
   if (ans.sexo === "Mujer" && ans.etapa) msg += `\nEtapa: ${ans.etapa}`;
   msg += `\nEntreno: ${ans.nivel}\nMe ha frenado: ${ans.freno}\nAcepto la privacidad y el uso de mis datos de salud.`;
   window.open(waUrl(msg), "_blank");
@@ -905,30 +906,10 @@ function upd(){
 }
 window.addEventListener("scroll", upd, {passive:true}); upd();
 
-/* PWA: service worker + botón "Instalar app" */
+/* PWA: service worker */
 if ("serviceWorker" in navigator){
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js", {scope: "/"}).catch(() => {}));
 }
-const installBox = document.getElementById("installBox"), installBtn = document.getElementById("installBtn"), installHint = document.getElementById("installHint");
-const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-let deferredPrompt = null;
-if (isStandalone()) installBox.hidden = true;
-window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; installHint.hidden = true; });
-window.addEventListener("appinstalled", () => { deferredPrompt = null; installBox.hidden = true; });
-installBtn.addEventListener("click", async () => {
-  if (deferredPrompt){
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-    deferredPrompt = null;
-    return;
-  }
-  installHint.textContent = isIOS
-    ? "En iPhone/iPad: pulsa Compartir y después «Añadir a pantalla de inicio»."
-    : "Abre el menú del navegador (⋮) y elige «Instalar app» o «Añadir a pantalla de inicio».";
-  installHint.hidden = false;
-});
-
 /* Aviso legal dentro de la misma página (#aviso-legal) */
 const aviso = document.getElementById("aviso");
 const avisoHash = () => { if (location.hash === "#aviso-legal" && !aviso.open){ aviso.showModal(); aviso.scrollTop = 0; } else if (location.hash !== "#aviso-legal" && aviso.open) aviso.close(); };
