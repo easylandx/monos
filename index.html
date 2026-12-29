@@ -112,6 +112,7 @@
   .hero h1 span i{display:block;font-style:normal;animation:up 1s cubic-bezier(.2,.7,.1,1) both}
   .hero h1 span:nth-child(2) i{animation-delay:.12s}
   @keyframes up{from{transform:translateY(105%)}to{transform:none}}
+  .hero-sub{max-width:30ch;margin:-8px 0 28px;font-size:clamp(19px,2.2vw,26px);line-height:1.4;color:var(--luz);text-wrap:balance}
   .hero-foot{display:flex;flex-wrap:wrap;gap:28px 48px;align-items:end;justify-content:space-between}
   .hero-foot p{max-width:36ch;color:var(--arena);font-size:18px}
   .hero-foot p b{color:var(--luz);font-weight:600}
@@ -500,7 +501,8 @@ footer{background:#24170f;color:#e0cdbb}
 <section class="hero" id="inicio">
   <div class="hero-img" role="img" aria-label="Andrés y Raquel, entrenadores de MONO.STUDIO"></div>
   <div class="wrap">
-    <h1 class="d"><span><i>Cuerpos reales,</i></span><span><i>vidas reales.</i></span></h1>
+    <h1 class="d"><span><i>¿Qué vienes</i></span><span><i>buscando?</i></span></h1>
+    <p class="hero-sub">Entrenamiento y nutrición online, hechos a tu medida.</p>
     <div class="hero-foot">
       <p>Somos <b>Andrés</b> y <b>Raquel</b>. No te damos un plan y desaparecemos: estamos contigo en los días buenos y en los que cuestan. Lo que necesites, aquí estamos.</p>
       <div class="hero-ctas">
